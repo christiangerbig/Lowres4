@@ -1634,7 +1634,7 @@ tw_stop_textwriter
 	CNOP 0,4
 tw_copy_character_data
 	move.l	a2,a5
-	MULUF.L	2,a5,d0
+	MULUF.L	2,a5
 	WAITBLIT		; necessary if cpu runs with a cache
 	REPT tw_text_char_y_size
 	move.w	(a0),(a1)	; copy 16 pixel into bitplane 1
@@ -2399,7 +2399,7 @@ pt_select_sprite_movement
 	move.l	a0,-(a7)
 	moveq	#NIBBLE_MASK_LOW,d0
 	and.b	n_cmdlo(a2),d0
-	MULUF.W	WORD_SIZE,d0,d7
+	MULUF.W	WORD_SIZE,d0
 	lea	ss_movements(pc),a0
 	move.w	(a0,d0.w),ss_y_speed(a3)
 	move.l	(a7)+,a0
