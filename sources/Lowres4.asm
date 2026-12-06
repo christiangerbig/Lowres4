@@ -2065,7 +2065,7 @@ rgb4_logo_fader_in
 	move.w	#lfi_rgb4_fader_speed,a5 ; increase/decrease blue
 	MOVEF.W lf_rgb4_colors_number-1,d7
 	bsr.s	if_rgb4_fader_loop
-	move.w	d6,lf_rgb4_colors_counter(a3) ; fading finished ?
+	move.w	d0,lf_rgb4_colors_counter(a3) ; fader finished ?
 	bne.s	rgb4_logo_fader_in_quit
 	move.w	#FALSE,lfi_rgb4_active(a3)
 	move.w	#1,tw_counter(a3)	; enable counter
@@ -2091,7 +2091,7 @@ rgb4_logo_fader_out
 	move.w	#lfo_rgb4_fader_speed,a5 ; increase/decrease blue
 	MOVEF.W lf_rgb4_colors_number-1,d7
 	bsr.s	if_rgb4_fader_loop
-	move.w	d6,lf_rgb4_colors_counter(a3) ; fading finished ?
+	move.w	d0,lf_rgb4_colors_counter(a3) ; fader finished ?
 	bne.s	rgb4_logo_fader_out_quit
 	move.w	#FALSE,lfo_rgb4_active(a3)
 rgb4_logo_fader_out_quit
@@ -2121,7 +2121,7 @@ rgb4_bar_fader_in
 	move.w	#bfi_rgb4_fader_speed,a5 ; increase/decrease blue
 	MOVEF.W bf_rgb4_colors_number-1,d7
 	bsr	if_rgb4_fader_loop
-	move.w	d6,bf_rgb4_colors_counter(a3) ; fader finished ?
+	move.w	d0,bf_rgb4_colors_counter(a3) ; fader finished ?
 	bne.s	rgb4_bar_fader_in_quit
 	move.w	#FALSE,bfi_rgb4_active(a3)
 rgb4_bar_fader_in_quit
@@ -2145,7 +2145,7 @@ rgb4_bar_fader_out
 	move.w	#bfo_rgb4_fader_speed,a5 ; increase/decrease blue
 	MOVEF.W bf_rgb4_colors_number-1,d7
 	bsr	if_rgb4_fader_loop
-	move.w	d6,bf_rgb4_colors_counter(a3) ; fader finished ?
+	move.w	d0,bf_rgb4_colors_counter(a3) ; fader finished ?
 	bne.s	rgb4_bar_fader_out_quit
 	move.w	#FALSE,bfo_rgb4_active(a3)
 rgb4_bar_fader_out_quit
@@ -2188,7 +2188,7 @@ rgb4_textwriter_fader_out
 	move.w	#tfo_rgb4_fader_speed,a5 ; increase/decrease blue
 	MOVEF.W tf_rgb4_colors_number-1,d7
 	bsr	if_rgb4_fader_loop
-	move.w	d6,tf_rgb4_colors_counter(a3) ; fading finished ?
+	move.w	d0,tf_rgb4_colors_counter(a3) ; fader finished ?
 	bne.s	rgb4_textwriter_fader_out_quit
 	move.w	#FALSE,tfo_rgb4_active(a3)
 rgb4_textwriter_fader_out_quit

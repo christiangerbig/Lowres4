@@ -1,2 +1,1 @@
-
-		dc.w	color00_bits,$059b,$0adc,$0000
+	DC.W color00_bits,$059b,$0adc,$0000
