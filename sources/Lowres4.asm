@@ -1104,7 +1104,7 @@ init_main
 	bsr	pt_InitRegisters
 	bsr	pt_InitAudTempStrucs
 	bsr	pt_ExamineSongStruc
-	bsr	pt_InitFtuPeriodTableStarts
+	bsr	pt_InitFtuPeriodTablePointers
 	bsr	init_CIA_timers
 	bsr	init_colors
 	bsr	lg_copy_image_to_playfield
@@ -1128,7 +1128,7 @@ init_main
 	PT_EXAMINE_SONG_STRUCTURE
 
 
-	PT_INIT_FINETUNE_TABLE_STARTS
+	PT_INIT_FINETUNE_TABLE_POINTERS
 
 
 	CNOP 0,4
@@ -1303,10 +1303,10 @@ cl1_vp1_init_plane_pointers_loop
 cl1_vp1_init_branch
 	move.l	cl1_display(a3),d0
 	add.l	#cl1_extension2_entry,d0
-	swap	d0
+	swap	d0			; high address
 	move.w	#COP1LCH,(a0)+
 	move.w	d0,(a0)+
-	swap	d0
+	swap	d0			; low address
 	move.w	#COP1LCL,(a0)+
 	move.w	d0,(a0)+
 	rts
@@ -1405,10 +1405,10 @@ cl1_vp2_init_bpldat_skip
 	CNOP 0,4
 cl1_reset_copperlist_pointer
 	move.l	cl1_display(a3),d0
-	swap	d0
+	swap	d0			; high address
 	move.w	#COP1LCH,(a0)+
 	move.w	d0,(a0)+
-	swap	d0
+	swap	d0			; low address
 	move.w	#COP1LCL,(a0)+
 	move.w	d0,(a0)+
 	rts
@@ -1423,10 +1423,10 @@ cl1_vp1_set_plane_pointers
 	moveq	#extra_pf1_plane_width,d1
 	moveq	#extra_pf1_depth-1,d7
 cl1_vp1_set_plane_pointers_loop
-	swap	d0
+	swap	d0			; high address
 	move.w	d0,(a0) 		; BPLxPTH
 	addq.w	#QUADWORD_SIZE,a0
-	swap	d0
+	swap	d0			; low address
 	move.w	d0,LONGWORD_SIZE-QUADWORD_SIZE(a0) ; BPLxPTL
 	add.l	d1,d0			; next bitplane
 	dbf	d7,cl1_vp1_set_plane_pointers_loop
@@ -1443,10 +1443,10 @@ cl1_vp2_set_plane_pointers
 	moveq	#extra_pf2_plane_width,d1
 	moveq	#extra_pf2_depth-1,d7
 cl1_vp2_set_plane_pointers_loop
-	swap	d0
+	swap	d0			; high address
 	move.w	d0,(a0) 		; BPLxPTH
 	addq.w	#QUADWORD_SIZE,a0
-	swap	d0
+	swap	d0			; low address
 	move.w	d0,LONGWORD_SIZE-QUADWORD_SIZE(a0) ; BPLxPTL
 	add.l	d1,d0			; next bitplane
 	dbf	d7,cl1_vp2_set_plane_pointers_loop
@@ -1803,19 +1803,19 @@ ss_calc_xy_coordinates
 	REPT ss_reused_sprites_number
 	move.w	(a0,d3.w),d0		; cos(w)
 	add.w	a5,d3			; next x angle
-	muls.w	d1,d0			; xr' = (xr*cos(w))/2^15
-	swap	d0
+	muls.w	d1,d0			; xr' = xr*cos(w)
+	swap	d0			; /2^16
 	and.w	d6,d3			; remove overflow
-	muls.w	(a0,d4.w),d0		; x' = (xr'*cos(w))/2^15
-	swap	d0
+	muls.w	(a0,d4.w),d0		; x' = xr'*cos(w)
+	swap	d0			; /2^16
 	add.w	a3,d4			; next x angle
 	add.w	a2,d0			; x' + x center
 	move.w	d0,(a1)+		; x position
 	and.w	d6,d4			; remove overflow
 	move.w	(a0,d5.w),d0
-	muls.w	d2,d0			; y' = (yr*sin(w))/2^15
+	muls.w	d2,d0			; y' = yr*sin(w)
 	add.w	a6,d5			; next angle
-	swap	d0
+	swap	d0			; /2^16
 	and.w	d6,d5			; remove overflow
 	add.w	a4,d0			; y' + y center
 	move.w	d0,(a1)+		; y position
@@ -2009,8 +2009,8 @@ image_blind_scroll_skip1
 image_blind_scroll_loop1
 	move.l	d5,d3			; startline
 	move.w	(a4,d1.w),d6		; sin(w)
-	MULSF.W ibs_lamella_radius*2,d6,d0 ; y' = (yr*sin(w))/2^15
-	swap	d6
+	MULSF.W ibs_lamella_radius*2,d6,d0 ; y' = yr*sin(w)
+	swap	d6			; /2^16
 	add.w	a5,d6			; y' + y center = lamella height
 image_blind_scroll_loop2
 	move.l	a1,a0			; bitplanes
@@ -2021,7 +2021,7 @@ image_blind_scroll_loop2
 	move.w	(a0)+,QUADWORD_SIZE(a2)	; BPLxDAT
 	move.l	a0,d0			; bitplane
 	move.w	d0,LONGWORD_SIZE(a2)	; BPLxPTL
-	swap	d0
+	swap	d0			; low address
 	add.l	a6,a0			; next bitplane
 	move.w	d0,(a2)			; BPLxPTH
 	sub.l	a7,a2			; previous cl section
@@ -2214,8 +2214,8 @@ scroll_sprites_bottom_in
 scroll_sprites_bottom_in_skip
 	lea	sine_table(pc),a0
 	move.w	(a0,d2.w),d0		; sin(w)
-	MULSF.W	ssb_y_radius*2,d0,d1	; y' = yr*cos(w)/2^16
-	swap	d0
+	MULSF.W	ssb_y_radius*2,d0	; y' = yr*cos(w)
+	swap	d0			; /2^16
 	add.w	#ssb_y_center,d0
 	add.w	#ss_y_center1,d0	; vertical centering
 	move.w	d0,ss_y_center(a3)
@@ -2242,8 +2242,8 @@ scroll_sprites_bottom_out
 scroll_sprites_bottom_out_skip
 	lea	sine_table(pc),a0
 	move.w	(a0,d2.w),d0		; sin(w)
-	MULSF.W	ssb_y_radius*2,d0,d1	; y' = yr*cos(w)/2^16
-	swap	d0
+	MULSF.W	ssb_y_radius*2,d0	; y' = yr*cos(w)
+	swap	d0			; /2^16
 	add.w	#ssb_y_center,d0
 	add.w	#ss_y_center1,d0	; vertical centering
 	move.w	d0,ss_y_center(a3)
@@ -2570,9 +2570,9 @@ sine_table
 
 	INCLUDE "music-tracker/pt-temp-channel-data-tables.i"
 
-	INCLUDE "music-tracker/pt-sample-starts-table.i"
+	INCLUDE "music-tracker/pt-samples-pointer-table.i"
 
-	INCLUDE "music-tracker/pt-finetune-starts-table.i"
+	INCLUDE "music-tracker/pt-finetune-pointer-table.i"
 
 
 ; Textwriter
